@@ -12,8 +12,8 @@ services:
   - type: web
     name: optipay-app
     runtime: docker
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: .
+    dockerfilePath: ./optipay_cloud_pwa_v2/optipay/backend/Dockerfile
+    dockerContext: ./optipay_cloud_pwa_v2/optipay
     region: frankfurt
     plan: free
     healthCheckPath: /api/health

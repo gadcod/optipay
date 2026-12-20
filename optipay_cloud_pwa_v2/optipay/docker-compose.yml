@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: optipay_db
+    environment:
+      POSTGRES_USER: optipay
+      POSTGRES_PASSWORD: optipay_password
+      POSTGRES_DB: optipay
+    ports:
+      - "5432:5432"
+    volumes:
+      - optipay_pgdata:/var/lib/postgresql/data
+      - ./backend/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U optipay -d optipay"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: optipay_backend
+    environment:
+      DATABASE_URL: postgresql://optipay:optipay_password@db:5432/optipay
+      JWT_SECRET: optipay-workshop-secret-key
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  optipay_pgdata:

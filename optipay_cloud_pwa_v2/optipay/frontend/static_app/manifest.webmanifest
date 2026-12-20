@@ -1,0 +1,44 @@
+{
+  "name": "OptiPay — מנוע אופטימיזציה לתשלום חכם",
+  "short_name": "OptiPay",
+  "description": "אופטימיזציה חכמה של גיפטקארדים, קופונים, כרטיסי אשראי ומועדוני צרכנות בישראל",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#1e3a8a",
+  "categories": [
+    "finance",
+    "shopping",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "תשלום מהיר",
+      "short_name": "תשלום",
+      "url": "/#checkout"
+    },
+    {
+      "name": "הארנק שלי",
+      "short_name": "ארנק",
+      "url": "/#wallet"
+    }
+  ]
+}

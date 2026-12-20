@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OptiPay — מנוע אופטימיזציה לתשלום חכם</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OptiPay" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Heebo", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.2);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+    }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand span { font-size: 12px; color: #cbd5e1; display: block; }
+
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(255,255,255,0.1);
+      padding: 4px;
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+    nav.tabs button {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 8px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.15s;
+    }
+    nav.tabs button.active {
+      background: #fff;
+      color: #1e3a8a;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    nav.tabs button:hover:not(.active) { background: rgba(255,255,255,0.12); }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Layout */
+    main {
+      max-width: 1180px;
+      margin: 24px auto 60px;
+      padding: 0 20px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+
+    /* Form Controls */
+    label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .form-row { margin-bottom: 14px; position: relative; }
+    .form-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .form-inline { grid-template-columns: 1fr; } }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-outline:hover { background: var(--surface-soft); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* Segmented toggle */
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .toggle-group button {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+    }
+    .toggle-group button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Autocomplete Dropdown */
+    .ac-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      background: #fff;
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 40;
+      display: none;
+    }
+    .ac-dropdown.open { display: block; }
+    .ac-item {
+      padding: 9px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+    .ac-item:hover { background: var(--primary-soft); }
+    .ac-item small { color: var(--muted); font-size: 12px; }
+
+    /* Quick Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      cursor: pointer;
+      color: #334155;
+      font-weight: 600;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+    .badge-orange { background: var(--warn-soft); color: var(--warn); }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    /* Payment Step Card */
+    .step-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: #fff;
+    }
+    .step-card.coupon { border-right: 5px solid var(--purple); }
+    .step-card.gift_card { border-right: 5px solid var(--primary); }
+    .step-card.arbitrage_voucher { border-right: 5px solid var(--success); background: #f7fee7; }
+    .step-card.credit_card { border-right: 5px solid #475569; }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-body { flex: 1; }
+    .step-title { font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .step-desc { font-size: 13px; color: #334155; margin-top: 4px; }
+    .step-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+
+    /* Alert Boxes */
+    .alert {
+      padding: 13px 15px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .alert-tip { background: var(--warn-soft); border: 1.5px solid #fcd34d; color: #92400e; }
+    .alert-explain { background: var(--primary-soft); border: 1.5px solid #bfdbfe; color: #1e3a8a; }
+    .alert-success { background: var(--success-soft); border: 1.5px solid #86efac; color: #166534; }
+    .alert-danger { background: var(--danger-soft); border: 1.5px solid #fca5a5; color: #991b1b; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .kpi-val.green { color: var(--success); }
+    .kpi-val.blue { color: var(--primary); }
+
+    /* Wallet cards */
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .asset-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .asset-card.urgent { border-color: #f87171; background: #fffafa; }
+    .asset-card.soon { border-color: #fbbf24; }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s;
+    }
+    .progress-fill.high { background: var(--danger); }
+
+    /* Subtabs */
+    .subtabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .subtabs button {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .subtabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; font-size: 12px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      display: none;
+      z-index: 100;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      display: none; align-items: center; justify-content: center; z-index: 80; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .code-pill {
+      font-family: ui-monospace, monospace;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px dashed #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">₪</div>
+      <div>
+        <h1>OptiPay</h1>
+        <span>מנוע אופטימיזציה לתשלום חכם (MILP + Global Catalog)</span>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="active" onclick="switchTab('checkout', this)">⚡ תשלום מהיר</button>
+      <button onclick="switchTab('wallet', this)">💳 הארנק שלי</button>
+      <button onclick="switchTab('planner', this)">📅 תכנון קניות</button>
+      <button onclick="switchTab('dashboard', this)">📊 דשבורד חיסכון</button>
+    </nav>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button id="installPwaBtn" class="btn btn-sm" style="display:none;background:#38bdf8;color:#0f172a;" onclick="promptInstallPWA()">📲 התקן אפליקציה</button>
+      <div class="user-pill" onclick="openAuthModal()">
+        <span>👤</span>
+        <span id="userDisplay">התחברות</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ========================================================= -->
+  <!-- VIEW 1: CHECKOUT OPTIMIZER                                -->
+  <!-- ========================================================= -->
+  <section id="view-checkout" class="view active">
+    <div class="grid-2">
+      <!-- Input Card -->
+      <div class="card">
+        <h2>🛒 חישוב תשלום אופטימלי בקופה</h2>
+        <div class="form-row">
+          <label>חפש חנות / רשת (עברית או אנגלית)</label>
+          <input type="text" id="merchantSearch" placeholder="למשל: Terminal X, פוקס, שופרסל, קסטרו..." autocomplete="off" />
+          <div id="merchantDropdown" class="ac-dropdown"></div>
+          <div class="chips">
+            <span class="chip" onclick="selectQuickMerchant('terminal_x', 'טרמינל איקס', 'online', 340)">Terminal X (340 ₪)</span>
+            <span class="chip" onclick="selectQuickMerchant('terminal_x', 'טרמינל איקס', 'online', 185)">💡 Cart-Padding (185 ₪)</span>
+            <span class="chip" onclick="selectQuickMerchant('fox', 'פוקס', 'physical', 280)">FOX (280 ₪)</span>
+            <span class="chip" onclick="selectQuickMerchant('shufersal', 'שופרסל', 'physical', 450)">שופרסל (450 ₪)</span>
+            <span class="chip" onclick="selectQuickMerchant('landwer', 'קפה לנדוור', 'physical', 210)">לנדוור (210 ₪)</span>
+            <span class="chip" onclick="selectQuickMerchant('castro', 'קסטרו', 'physical', 230)">קסטרו (230 ₪)</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>ערוץ קנייה (מסנן אוטומטית שוברים שאינם תקפים באונליין/סניף)</label>
+          <div class="toggle-group">
+            <button id="chPhysical" class="active" onclick="setChannel('physical')">🏪 סניף פיזי</button>
+            <button id="chOnline" onclick="setChannel('online')">🌐 אונליין</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>סכום הקנייה (₪)</label>
+          <input type="number" id="purchaseAmount" value="340" min="1" step="1" />
+        </div>
+
+        <div class="form-row" style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" id="includeArbitrage" checked style="width:auto;" />
+          <label for="includeArbitrage" style="margin:0;cursor:pointer;">כלול ארביטראז' "קנה עכשיו ושלם" ממועדוני הצרכנות שלי</label>
+        </div>
+
+        <button class="btn btn-primary btn-block" onclick="runOptimize()">✨ חשב תוכנית תשלום אופטימלית</button>
+      </div>
+
+      <!-- Result Card -->
+      <div class="card" id="optimizeResultCard">
+        <h2>🎯 תוכנית התשלום המומלצת</h2>
+        <div id="optimizeResultBody" class="muted">
+          בחר חנות וסכום מימין ולחץ על "חשב תוכנית תשלום אופטימלית" — מנוע ה-MILP יחשב בזמן אמת פיצול בין קופונים, גיפטקארדים (לפי תפוגה ונזילות מהגרף), הצעות מועדונים וכרטיסי אשראי.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: WALLET + SMART INGESTION                          -->
+  <!-- ========================================================= -->
+  <section id="view-wallet" class="view">
+    <div class="grid-2">
+      <!-- Left: Add / Smart Ingest -->
+      <div>
+        <div class="card">
+          <h2>🤖 קליטה חכמה (SMS / צילום מסך)</h2>
+          <p class="muted" style="margin-top:0;">הדבק הודעת SMS של שובר/קופון או העלה צילום מסך — המערכת תזהה אוטומטית את התבנית מהקטלוג הגלובלי, היתרה, התוקף והקוד.</p>
+          <div class="form-row">
+            <textarea id="smsInput" rows="3" placeholder="הדבק כאן הודעת SMS..."></textarea>
+            <div class="chips">
+              <span class="chip" onclick="fillSampleSMS(1)">דוגמה: BuyMe ALL</span>
+              <span class="chip" onclick="fillSampleSMS(2)">דוגמה: תו הזהב</span>
+              <span class="chip" onclick="fillSampleSMS(3)">דוגמה: קופון Terminal X</span>
+            </div>
+          </div>
+          <div class="form-inline" style="margin-bottom:10px;">
+            <button class="btn btn-primary" onclick="parseSMS()">⚡ חלץ מהודעה</button>
+            <label class="btn btn-outline" style="margin:0;">
+              📷 העלה תמונה (OCR)
+              <input type="file" id="ocrFile" accept="image/*,.txt" style="display:none;" onchange="uploadOCR(this)" />
+            </label>
+          </div>
+          <div id="ingestStatus"></div>
+        </div>
+
+        <div class="card">
+          <h2>➕ הוספה מהירה לארנק (ללא הקלדת רשתות!)</h2>
+          <div class="form-row">
+            <label>סוג אמצעי תשלום</label>
+            <select id="addAssetType" onchange="toggleAddFormFields()">
+              <option value="gift_card">🎁 גיפטקארד / שובר</option>
+              <option value="coupon">🏷️ קופון הנחה</option>
+              <option value="credit_card">💳 כרטיס אשראי</option>
+            </select>
+          </div>
+
+          <div class="form-row" id="rowTemplate">
+            <label>בחר תבנית מהקטלוג הפנימי</label>
+            <select id="addTemplateSelect"></select>
+          </div>
+
+          <div class="form-row" id="rowSingleMerchant" style="display:none;">
+            <label>בחר חנות ספציפית</label>
+            <select id="addMerchantSelect"></select>
+          </div>
+
+          <div class="form-row">
+            <label>כינוי מותאם (אופציונלי)</label>
+            <input type="text" id="addCustomName" placeholder="יילקח אוטומטית מהקטלוג אם ריק" />
+          </div>
+
+          <div class="form-inline">
+            <div class="form-row" id="rowBalance">
+              <label id="lblBalance">יתרה נוכחית (₪)</label>
+              <input type="number" id="addBalance" value="250" min="0" step="1" />
+            </div>
+            <div class="form-row" id="rowExpiry">
+              <label>תאריך תפוגה</label>
+              <input type="date" id="addExpiry" />
+            </div>
+          </div>
+
+          <div id="couponExtraFields" style="display:none;">
+            <div class="form-inline">
+              <div class="form-row">
+                <label>סוג הנחה</label>
+                <select id="addDiscountType">
+                  <option value="fixed">סכום קבוע (₪)</option>
+                  <option value="percent">אחוז הנחה (%)</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>מינימום קנייה (₪)</label>
+                <input type="number" id="addMinSpend" value="200" min="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row" id="rowCode">
+            <label>קוד שובר / ברקוד (אופציונלי)</label>
+            <input type="text" id="addCode" placeholder="למשל: BM-123456" />
+          </div>
+
+          <button class="btn btn-success btn-block" onclick="saveNewAsset()">💾 שמור לארנק</button>
+        </div>
+      </div>
+
+      <!-- Right: Existing Wallet & Clubs -->
+      <div>
+        <div class="card">
+          <h2>👛 הנכסים בארנק שלי</h2>
+          <div class="subtabs">
+            <button class="active" onclick="filterWallet('all', this)">הכל</button>
+            <button onclick="filterWallet('gift_card', this)">🎁 גיפטקארדים</button>
+            <button onclick="filterWallet('coupon', this)">🏷️ קופונים</button>
+            <button onclick="filterWallet('credit_card', this)">💳 אשראי</button>
+          </div>
+          <div id="walletList" class="wallet-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2>🏛️ מועדוני הצרכנות שלי (לארביטראז' מיידי)</h2>
+          <p class="muted" style="margin-top:0;">סמן לאילו מועדונים אתה משויך כדי ש-OptiPay תמליץ לקנות שובר בהנחה בזמן אמת כשזה משתלם.</p>
+          <div id="clubsList" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px;"></div>
+          <button class="btn btn-primary btn-sm" onclick="saveClubs()">שמור מועדונים</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: MULTI-PERIOD LOOKAHEAD PLANNER                    -->
+  <!-- ========================================================= -->
+  <section id="view-planner" class="view">
+    <div class="card">
+      <h2>📅 תכנון קניות רב-תקופתי (Multi-Period Lookahead MILP)</h2>
+      <p class="muted" style="margin-top:0;">הזן 2–5 קניות מתוכננות לשבוע הקרוב. המנוע פותר את כולן במשותף כדי שלא "תשרוף" היום שובר גמיש שיהיה קריטי יותר מחר בחנות אחרת.</p>
+      <div id="plannerRows"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+        <button class="btn btn-outline btn-sm" onclick="addPlannerRow()">➕ הוסף קנייה</button>
+        <button class="btn btn-outline btn-sm" onclick="loadDemoPlan()">🎯 טען תרחיש דמו (3 קניות)</button>
+        <button class="btn btn-primary" onclick="runLookahead()">🚀 חשב תוכנית משותפת</button>
+      </div>
+    </div>
+    <div id="plannerResult"></div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 4: SAVINGS DASHBOARD                                 -->
+  <!-- ========================================================= -->
+  <section id="view-dashboard" class="view">
+    <div class="kpi-grid" id="dashboardKPIs"></div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>⏰ התראות תפוגה קרובה</h2>
+        <div id="expiringList"></div>
+      </div>
+      <div class="card">
+        <h2>📈 ניצול תקרות קאשבק חודשיות (אשראי)</h2>
+        <div id="capsList"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🧾 היסטוריית עסקאות אחרונות</h2>
+      <div id="txTableWrap"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Auth Modal -->
+<div class="modal-backdrop" id="authModal">
+  <div class="modal-box">
+    <h2 style="margin-top:0;">🔐 התחברות / הרשמה ל-OptiPay</h2>
+    <p class="muted" id="authModalHint">התחבר לחשבון האישי שלך או פתח ארנק אורח מבודד ומוכן להדגמה בלחיצה אחת.</p>
+    <button class="btn btn-success btn-block" style="margin-bottom:14px;" onclick="loginAsGuest()">
+      ⚡ כניסה מהירה כאורח (ארנק דמו אישי ומבודד)
+    </button>
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;" />
+    <div class="form-row">
+      <label>אימייל</label>
+      <input type="email" id="authEmail" placeholder="name@example.com" />
+    </div>
+    <div class="form-row">
+      <label>שם מלא (להרשמה)</label>
+      <input type="text" id="authName" placeholder="ישראל ישראלי" />
+    </div>
+    <div class="form-row">
+      <label>סיסמה</label>
+      <input type="password" id="authPass" placeholder="לפחות 4 תווים" />
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="doAuth('login')">התחבר</button>
+      <button class="btn btn-outline" onclick="doAuth('register')">הרשמה</button>
+      <button class="btn btn-outline" onclick="closeAuthModal()">סגור</button>
+    </div>
+    <div id="loggedInActions" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;gap:8px;justify-content:space-between;">
+      <button class="btn btn-outline btn-sm" onclick="logout()">התנתק</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteAccount()">🗑️ מחק חשבון ונתונים</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API_BASE = "";
+let authToken = localStorage.getItem("optipay_token") || "";
+let selectedMerchant = { id: "terminal_x", name_he: "טרמינל איקס" };
+let selectedChannel = "online";
+let lastOptimizeResult = null;
+let allAssets = [];
+let walletFilter = "all";
+let catalogMerchants = [];
+let catalogTemplates = [];
+let catalogClubs = [];
+let userClubs = [];
+let plannerItems = [
+  { merchant_id: "fox", amount: 240, channel: "physical", day_offset: 0 },
+  { merchant_id: "landwer", amount: 180, channel: "physical", day_offset: 2 },
+  { merchant_id: "shufersal", amount: 420, channel: "physical", day_offset: 4 },
+];
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.style.display = "none", 3200);
+}
+
+async function api(path, options = {}) {
+  const headers = Object.assign({}, options.headers || {});
+  if (authToken) headers["Authorization"] = "Bearer " + authToken;
+  if (!(options.body instanceof FormData) && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
+  const resp = await fetch(API_BASE + path, { ...options, headers });
+  if (resp.status === 401 && !path.startsWith("/api/auth/")) {
+    authToken = "";
+    localStorage.removeItem("optipay_token");
+    openAuthModal();
+    throw new Error("נדרשת התחברות או כניסה כאורח");
+  }
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({ detail: resp.statusText }));
+    throw new Error(err.detail || "API Error");
+  }
+  return resp.json();
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + name).classList.add("active");
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  if (name === "wallet") loadWallet();
+  if (name === "dashboard") loadDashboard();
+  if (name === "planner") renderPlannerRows();
+}
+
+// =========================================================
+// AUTOCOMPLETE & CHECKOUT
+// =========================================================
+const searchInput = document.getElementById("merchantSearch");
+const dropdown = document.getElementById("merchantDropdown");
+
+searchInput.addEventListener("input", async () => {
+  const q = searchInput.value.trim();
+  const data = await api(`/api/catalog/merchants?q=${encodeURIComponent(q)}&limit=12`);
+  renderDropdown(data.items);
+});
+searchInput.addEventListener("focus", async () => {
+  const data = await api(`/api/catalog/merchants?q=${encodeURIComponent(searchInput.value.trim())}&limit=12`);
+  renderDropdown(data.items);
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".form-row")) dropdown.classList.remove("open");
+});
+
+function renderDropdown(items) {
+  dropdown.innerHTML = items.map(m => `
+    <div class="ac-item" onclick="pickMerchant('${m.id}', '${m.name_he.replace(/'/g, "\\'")}')">
+      <span><strong>${m.name_he}</strong> <small>(${m.name_en})</small></span>
+      <span class="badge badge-gray">${m.category}</span>
+    </div>
+  `).join("");
+  dropdown.classList.toggle("open", items.length > 0);
+}
+
+function pickMerchant(id, nameHe) {
+  selectedMerchant = { id, name_he: nameHe };
+  searchInput.value = nameHe;
+  dropdown.classList.remove("open");
+}
+
+function selectQuickMerchant(id, nameHe, channel, amount) {
+  pickMerchant(id, nameHe);
+  setChannel(channel);
+  document.getElementById("purchaseAmount").value = amount;
+  runOptimize();
+}
+
+function setChannel(ch) {
+  selectedChannel = ch;
+  document.getElementById("chPhysical").classList.toggle("active", ch === "physical");
+  document.getElementById("chOnline").classList.toggle("active", ch === "online");
+}
+
+async function runOptimize() {
+  const amount = parseFloat(document.getElementById("purchaseAmount").value);
+  if (!selectedMerchant.id || !amount || amount <= 0) {
+    toast("אנא בחר חנות והזן סכום תקין");
+    return;
+  }
+  const body = {
+    merchant_id: selectedMerchant.id,
+    amount,
+    channel: selectedChannel,
+    include_arbitrage: document.getElementById("includeArbitrage").checked,
+  };
+  const wrap = document.getElementById("optimizeResultBody");
+  wrap.innerHTML = "<p class='muted'>⏳ מריץ מנוע אופטימיזציה MILP (OR-Tools)...</p>";
+  try {
+    const res = await api("/api/optimize", { method: "POST", body: JSON.stringify(body) });
+    lastOptimizeResult = res;
+    renderOptimizeResult(res);
+  } catch (e) {
+    wrap.innerHTML = `<div class="alert alert-danger">שגיאה: ${e.message}</div>`;
+  }
+}
+
+function applyCartPadding(targetAmount) {
+  document.getElementById("purchaseAmount").value = targetAmount;
+  runOptimize();
+}
+
+function copyCode(code) {
+  navigator.clipboard?.writeText(code);
+  toast(`הקוד ${code} הועתק ללוח`);
+}
+
+function renderOptimizeResult(res) {
+  const wrap = document.getElementById("optimizeResultBody");
+  let html = "";
+
+  // Summary KPIs
+  html += `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+      <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;text-align:center;">
+        <div class="muted">סכום מקורי</div>
+        <div style="font-size:20px;font-weight:800;">${res.original_amount.toFixed(0)} ₪</div>
+      </div>
+      <div style="background:#f0fdf4;padding:12px;border-radius:10px;border:1px solid #bbf7d0;text-align:center;">
+        <div class="muted">חיסכון + קאשבק</div>
+        <div style="font-size:20px;font-weight:800;color:#16a34a;">+${res.total_economic_benefit.toFixed(2)} ₪</div>
+      </div>
+      <div style="background:#eff6ff;padding:12px;border-radius:10px;border:1px solid #bfdbfe;text-align:center;">
+        <div class="muted">תשלום מהכיס (אשראי/מזומן)</div>
+        <div style="font-size:20px;font-weight:800;color:#1d4ed8;">${res.net_cash_out_of_pocket.toFixed(2)} ₪</div>
+      </div>
+    </div>
+  `;
+
+  // Cart-Padding Alert
+  if (res.cart_padding_alert && res.cart_padding_alert.triggered) {
+    const cp = res.cart_padding_alert;
+    html += `
+      <div class="alert alert-tip" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div><strong>💡 ${cp.message_he}</strong></div>
+        <button class="btn btn-sm btn-primary" onclick="applyCartPadding(${cp.target_amount})">בדוק עם ${cp.target_amount} ₪</button>
+      </div>
+    `;
+  }
+
+  // Explainability Box
+  if (res.explanation) {
+    html += `
+      <div class="alert alert-explain">
+        <strong>🧠 למה זו ההמלצה הכי משתלמת?</strong><br/>
+        ${res.explanation}
+      </div>
+    `;
+  }
+
+  // Numbered Steps
+  const typeLabels = {
+    coupon: "קופון הנחה",
+    gift_card: "גיפטקארד מהארנק",
+    arbitrage_voucher: "⚡ ארביטראז' מועדון",
+    credit_card: "כרטיס אשראי",
+  };
+  html += res.steps.map(s => `
+    <div class="step-card ${s.asset_type}">
+      <div class="step-num">${s.step_order}</div>
+      <div class="step-body">
+        <div class="step-title">
+          <span>${s.name}</span>
+          <span>${s.amount_applied.toFixed(2)} ₪</span>
+        </div>
+        <div class="step-desc">${s.action_instruction}</div>
+        <div class="step-meta">
+          <span class="badge badge-blue">${typeLabels[s.asset_type] || s.asset_type}</span>
+          ${s.days_to_expiry !== null && s.days_to_expiry !== undefined ? `<span class="badge ${s.days_to_expiry <= 14 ? 'badge-red' : 'badge-orange'}">תוקף: ${s.days_to_expiry} ימים</span>` : ""}
+          ${s.liquidity_score !== null && s.liquidity_score !== undefined ? `<span class="badge badge-gray">נזילות: ${Math.round(s.liquidity_score * 100)}%</span>` : ""}
+          ${s.code ? `<span class="code-pill" onclick="copyCode('${s.code}')">📋 ${s.code}</span>` : ""}
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  // Runner-Up & Solver Telemetry
+  if (res.runner_up) {
+    html += `
+      <div style="font-size:12px;color:#475569;background:#f8fafc;padding:10px 12px;border-radius:10px;margin:10px 0;">
+        <strong>חלופה שנייה בטיבה:</strong> ${res.runner_up.steps_summary.join(" + ")}
+        (פער ציון: +${res.runner_up.score_gap.toFixed(1)} לטובת ההמלצה) ·
+        <span>זמן פתרון MILP: ${res.solve_time_ms}ms</span>
+      </div>
+    `;
+  }
+
+  html += `
+    <button class="btn btn-success btn-block" style="margin-top:8px;" onclick="confirmPayment()">
+      ✅ שילמתי — עדכן יתרות ותקרות בארנק
+    </button>
+  `;
+
+  wrap.innerHTML = html;
+}
+
+async function confirmPayment() {
+  if (!lastOptimizeResult) return;
+  try {
+    await api("/api/transactions/confirm", {
+      method: "POST",
+      body: JSON.stringify({
+        merchant_id: lastOptimizeResult.merchant_id,
+        channel: selectedChannel,
+        original_amount: lastOptimizeResult.original_amount,
+        net_cash_paid: lastOptimizeResult.net_cash_out_of_pocket,
+        direct_savings: lastOptimizeResult.total_direct_savings,
+        cashback_earned: lastOptimizeResult.total_cashback,
+        steps: lastOptimizeResult.steps,
+      }),
+    });
+    toast("העסקה אושרה! יתרות השוברים ותקרות האשראי עודכנו.");
+    loadWallet();
+    loadDashboard();
+  } catch (e) {
+    toast("שגיאה באישור עסקה: " + e.message);
+  }
+}
+
+// =========================================================
+// WALLET & SMART INGESTION
+// =========================================================
+function fillSampleSMS(idx) {
+  const samples = {
+    1: "קיבלת מתנה! שובר BuyMe ALL בסכום 250 ₪. קוד שובר: BM-882914. בתוקף עד 15/06/2027",
+    2: "שלום! מצורף תו הזהב על סך 400 ש״ח למימוש בשופרסל ורשתות נוספות. קוד: 4580-1122-3344 תוקף 31.12.2026",
+    3: "הטבה בלעדית ל-Terminal X! קופון 50 ש״ח בקנייה מעל 200 ש״ח. קוד קופון: TX50OFF עד 20/01/2027",
+  };
+  document.getElementById("smsInput").value = samples[idx];
+}
+
+function applyIngestToForm(data) {
+  document.getElementById("addAssetType").value = data.asset_type;
+  toggleAddFormFields();
+  if (data.card_template_id) document.getElementById("addTemplateSelect").value = data.card_template_id;
+  if (data.single_merchant_id) document.getElementById("addMerchantSelect").value = data.single_merchant_id;
+  document.getElementById("addCustomName").value = data.suggested_name || "";
+  if (data.balance !== null && data.balance !== undefined) document.getElementById("addBalance").value = data.balance;
+  if (data.expiry_date) document.getElementById("addExpiry").value = data.expiry_date;
+  if (data.code) document.getElementById("addCode").value = data.code;
+  if (data.discount_type) document.getElementById("addDiscountType").value = data.discount_type;
+  if (data.min_spend) document.getElementById("addMinSpend").value = data.min_spend;
+
+  const conf = data.confidence_scores || {};
+  const badge = (label, v) => `<span class="badge ${v >= 0.8 ? 'badge-green' : v >= 0.5 ? 'badge-orange' : 'badge-red'}">${label}: ${Math.round((v||0)*100)}%</span>`;
+  document.getElementById("ingestStatus").innerHTML = `
+    <div class="alert ${data.needs_user_review ? 'alert-tip' : 'alert-success'}">
+      <strong>הפרטים מולאו אוטומטית בטופס למטה!</strong>
+      <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+        ${badge("זיהוי תבנית/רשת", conf.entity)}
+        ${badge("סכום", conf.balance)}
+        ${badge("תוקף", conf.expiry_date)}
+        ${badge("קוד", conf.code)}
+      </div>
+    </div>
+  `;
+}
+
+async function parseSMS() {
+  const text = document.getElementById("smsInput").value.trim();
+  if (!text) return toast("הדבק הודעת SMS תחילה");
+  try {
+    const res = await api("/api/ingest/text", { method: "POST", body: JSON.stringify({ text }) });
+    applyIngestToForm(res);
+  } catch (e) { toast("שגיאה בחילוץ: " + e.message); }
+}
+
+async function uploadOCR(input) {
+  if (!input.files || !input.files[0]) return;
+  const fd = new FormData();
+  fd.append("file", input.files[0]);
+  try {
+    const res = await api("/api/ingest/image", { method: "POST", body: fd });
+    applyIngestToForm(res);
+  } catch (e) { toast("שגיאת OCR: " + e.message); }
+}
+
+function toggleAddFormFields() {
+  const t = document.getElementById("addAssetType").value;
+  document.getElementById("rowTemplate").style.display = (t === "coupon") ? "none" : "block";
+  document.getElementById("rowSingleMerchant").style.display = (t === "coupon" || (t === "gift_card" && document.getElementById("addTemplateSelect").value === "__single__")) ? "block" : "none";
+  document.getElementById("couponExtraFields").style.display = (t === "coupon") ? "block" : "none";
+  document.getElementById("rowBalance").style.display = (t === "credit_card") ? "none" : "block";
+  document.getElementById("rowExpiry").style.display = (t === "credit_card") ? "none" : "block";
+  document.getElementById("rowCode").style.display = (t === "credit_card") ? "none" : "block";
+  document.getElementById("lblBalance").textContent = (t === "coupon") ? "ערך ההנחה (₪ או %)" : "יתרה נוכחית (₪)";
+  populateTemplateOptions(t);
+}
+
+function populateTemplateOptions(assetType) {
+  const sel = document.getElementById("addTemplateSelect");
+  const filtered = catalogTemplates.filter(t => t.asset_type === (assetType === "credit_card" ? "credit_card" : "gift_card"));
+  let opts = filtered.map(t => `<option value="${t.id}">${t.name_he} (${t.merchant_count} רשתות)</option>`).join("");
+  if (assetType === "gift_card") {
+    opts += `<option value="__single__">🏪 זיכוי לחנות בודדת...</option>`;
+  }
+  sel.innerHTML = opts;
+  sel.onchange = () => {
+    document.getElementById("rowSingleMerchant").style.display = (sel.value === "__single__" || document.getElementById("addAssetType").value === "coupon") ? "block" : "none";
+  };
+}
+
+async function saveNewAsset() {
+  const assetType = document.getElementById("addAssetType").value;
+  const tplVal = document.getElementById("addTemplateSelect").value;
+  const body = {
+    asset_type: assetType,
+    card_template_id: (assetType !== "coupon" && tplVal !== "__single__") ? tplVal : null,
+    single_merchant_id: (assetType === "coupon" || tplVal === "__single__") ? document.getElementById("addMerchantSelect").value : null,
+    custom_name: document.getElementById("addCustomName").value.trim() || null,
+    balance: assetType === "credit_card" ? 50000 : parseFloat(document.getElementById("addBalance").value || "0"),
+    expiry_date: document.getElementById("addExpiry").value || null,
+    code: document.getElementById("addCode").value.trim() || null,
+    discount_type: assetType === "coupon" ? document.getElementById("addDiscountType").value : null,
+    discount_value: assetType === "coupon" ? parseFloat(document.getElementById("addBalance").value || "0") : 0,
+    min_spend: assetType === "coupon" ? parseFloat(document.getElementById("addMinSpend").value || "0") : 0,
+  };
+  try {
+    await api("/api/wallet/assets", { method: "POST", body: JSON.stringify(body) });
+    toast("הנכס נוסף בהצלחה לארנק!");
+    document.getElementById("addCustomName").value = "";
+    document.getElementById("addCode").value = "";
+    loadWallet();
+  } catch (e) { toast("שגיאה בשמירה: " + e.message); }
+}
+
+async function loadWallet() {
+  allAssets = await api("/api/wallet/assets");
+  renderWallet();
+  const cData = await api("/api/wallet/clubs");
+  userClubs = cData.club_ids || [];
+  renderClubs();
+}
+
+function filterWallet(kind, btn) {
+  walletFilter = kind;
+  document.querySelectorAll(".subtabs button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderWallet();
+}
+
+function renderWallet() {
+  const list = document.getElementById("walletList");
+  const shown = walletFilter === "all" ? allAssets : allAssets.filter(a => a.asset_type === walletFilter);
+  if (!shown.length) {
+    list.innerHTML = `<p class="muted">אין נכסים פעילים בקטגוריה זו.</p>`;
+    return;
+  }
+  list.innerHTML = shown.map(a => {
+    const dte = a.days_to_expiry;
+    const urgencyCls = dte !== null && dte <= 14 ? "urgent" : (dte !== null && dte <= 30 ? "soon" : "");
+    const expBadge = dte === null ? "" :
+      `<span class="badge ${dte <= 14 ? 'badge-red' : dte <= 30 ? 'badge-orange' : 'badge-green'}">${dte <= 0 ? 'פג תוקף' : 'עוד ' + dte + ' ימים'}</span>`;
+
+    let mainVal = `${a.balance.toFixed(0)} ₪`;
+    if (a.asset_type === "coupon") {
+      mainVal = a.discount_type === "percent" ? `${a.discount_value}% הנחה (מעל ${a.min_spend} ₪)` : `${a.discount_value} ₪ הנחה (מעל ${a.min_spend} ₪)`;
+    } else if (a.asset_type === "credit_card") {
+      mainVal = a.monthly_cap ? `ניצול החודש: ${a.monthly_spent.toFixed(0)} / ${a.monthly_cap.toFixed(0)} ₪` : "ללא תקרה";
+    }
+
+    return `
+      <div class="asset-card ${urgencyCls}">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+            <strong>${a.custom_name}</strong>
+            ${expBadge}
+          </div>
+          <div style="font-size:16px;font-weight:800;color:var(--primary);margin:6px 0;">${mainVal}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-gray">${a.asset_type === 'gift_card' ? 'גיפטקארד' : a.asset_type === 'coupon' ? 'קופון' : 'אשראי'}</span>
+            ${a.liquidity_score !== null ? `<span class="badge badge-purple">נזילות: ${Math.round(a.liquidity_score * 100)}%</span>` : ""}
+            ${a.code ? `<span class="code-pill" onclick="copyCode('${a.code}')">${a.code}</span>` : ""}
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="btn btn-danger btn-sm" onclick="deleteAsset('${a.id}')">🗑️ מחק</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function deleteAsset(id) {
+  await api(`/api/wallet/assets/${id}`, { method: "DELETE" });
+  toast("הוסר מהארנק");
+  loadWallet();
+}
+
+function renderClubs() {
+  document.getElementById("clubsList").innerHTML = catalogClubs.map(c => `
+    <label style="display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;padding:7px 12px;border-radius:10px;cursor:pointer;">
+      <input type="checkbox" class="club-cb" value="${c.id}" ${userClubs.includes(c.id) ? "checked" : ""} style="width:auto;" />
+      <span>${c.name_he}</span>
+    </label>
+  `).join("");
+}
+
+async function saveClubs() {
+  const checked = Array.from(document.querySelectorAll(".club-cb:checked")).map(el => el.value);
+  await api("/api/wallet/clubs", { method: "PUT", body: JSON.stringify({ club_ids: checked }) });
+  toast("מועדוני הצרכנות עודכנו!");
+}
+
+// =========================================================
+// MULTI-PERIOD LOOKAHEAD PLANNER
+// =========================================================
+function renderPlannerRows() {
+  const wrap = document.getElementById("plannerRows");
+  const opts = catalogMerchants.map(m => `<option value="${m.id}">${m.name_he} (${m.name_en})</option>`).join("");
+  wrap.innerHTML = plannerItems.map((it, idx) => `
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center;">
+      <select onchange="plannerItems[${idx}].merchant_id=this.value">
+        ${opts.replace(`value="${it.merchant_id}"`, `value="${it.merchant_id}" selected`)}
+      </select>
+      <input type="number" value="${it.amount}" min="1" onchange="plannerItems[${idx}].amount=parseFloat(this.value)" placeholder="סכום" />
+      <select onchange="plannerItems[${idx}].channel=this.value">
+        <option value="physical" ${it.channel==='physical'?'selected':''}>פיזי</option>
+        <option value="online" ${it.channel==='online'?'selected':''}>אונליין</option>
+      </select>
+      <input type="number" value="${it.day_offset}" min="0" max="60" onchange="plannerItems[${idx}].day_offset=parseInt(this.value)" title="בעוד כמה ימים" />
+      <button class="btn btn-danger btn-sm" onclick="plannerItems.splice(${idx},1);renderPlannerRows()">✕</button>
+    </div>
+  `).join("");
+}
+
+function addPlannerRow() {
+  plannerItems.push({ merchant_id: "castro", amount: 220, channel: "physical", day_offset: plannerItems.length * 2 });
+  renderPlannerRows();
+}
+
+function loadDemoPlan() {
+  plannerItems = [
+    { merchant_id: "fox", amount: 240, channel: "physical", day_offset: 0 },
+    { merchant_id: "terminal_x", amount: 260, channel: "online", day_offset: 2 },
+    { merchant_id: "landwer", amount: 180, channel: "physical", day_offset: 4 },
+  ];
+  renderPlannerRows();
+  runLookahead();
+}
+
+async function runLookahead() {
+  const resDiv = document.getElementById("plannerResult");
+  resDiv.innerHTML = `<div class="card muted">⏳ פותר אופטימיזציה רב-תקופתית משותפת...</div>`;
+  try {
+    const res = await api("/api/optimize/plan", { method: "POST", body: JSON.stringify({ purchases: plannerItems }) });
+    resDiv.innerHTML = `
+      <div class="card">
+        <div class="alert alert-success"><strong>${res.summary_he}</strong></div>
+        <table>
+          <thead>
+            <tr><th>יום</th><th>חנות</th><th>סכום</th><th>תוכנית פיצול מומלצת</th><th>חיסכון + קאשבק</th></tr>
+          </thead>
+          <tbody>
+            ${res.plans.map(p => `
+              <tr>
+                <td>בעוד ${p.day_offset} ימים</td>
+                <td><strong>${p.merchant_name_he}</strong></td>
+                <td>${p.amount.toFixed(0)} ₪</td>
+                <td>${p.steps.map(s => `<div style="margin-bottom:3px;">• ${s.action_instruction}</div>`).join("")}</td>
+                <td><strong style="color:var(--success)">+${(p.total_direct_savings + p.total_cashback).toFixed(2)} ₪</strong></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch (e) {
+    resDiv.innerHTML = `<div class="alert alert-danger">שגיאה: ${e.message}</div>`;
+  }
+}
+
+// =========================================================
+// SAVINGS DASHBOARD
+// =========================================================
+async function loadDashboard() {
+  const data = await api("/api/dashboard");
+  document.getElementById("userDisplay").textContent = data.user.full_name;
+  const k = data.kpis;
+  document.getElementById("dashboardKPIs").innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">חיסכון + קאשבק מצטבר</div><div class="kpi-val green">${k.total_savings_and_cashback.toFixed(2)} ₪</div></div>
+    <div class="kpi-card"><div class="kpi-label">הנחות קופונים וארביטראז'</div><div class="kpi-val">${k.total_direct_savings.toFixed(2)} ₪</div></div>
+    <div class="kpi-card"><div class="kpi-label">קאשבק מאשראי</div><div class="kpi-val">${k.total_cashback.toFixed(2)} ₪</div></div>
+    <div class="kpi-card"><div class="kpi-label">יתרת גיפטקארדים זמינה</div><div class="kpi-val blue">${k.total_gift_card_balance.toFixed(0)} ₪</div></div>
+  `;
+
+  document.getElementById("expiringList").innerHTML = data.expiring_soon.length
+    ? data.expiring_soon.map(x => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;">
+          <div><strong>${x.name}</strong> <span class="muted">(${x.balance.toFixed(0)} ₪)</span></div>
+          <span class="badge ${x.severity === 'critical' ? 'badge-red' : 'badge-orange'}">בעוד ${x.days_to_expiry} ימים</span>
+        </div>
+      `).join("")
+    : `<p class="muted">אין שוברים שפגים ב-30 הימים הקרובים 🎉</p>`;
+
+  document.getElementById("capsList").innerHTML = data.credit_cap_progress.length
+    ? data.credit_cap_progress.map(c => `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;">
+            <strong>${c.name}</strong>
+            <span>${c.spent.toFixed(0)} / ${c.cap.toFixed(0)} ₪ (${c.percent}%)</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill ${c.percent >= 90 ? 'high' : ''}" style="width:${c.percent}%"></div></div>
+        </div>
+      `).join("")
+    : `<p class="muted">אין כרטיסי אשראי עם תקרה מוגדרת.</p>`;
+
+  document.getElementById("txTableWrap").innerHTML = data.recent_transactions.length
+    ? `<table>
+        <thead><tr><th>חנות</th><th>ערוץ</th><th>סכום מקורי</th><th>שולם מהכיס</th><th>חיסכון ישיר</th><th>קאשבק</th></tr></thead>
+        <tbody>
+          ${data.recent_transactions.map(t => `
+            <tr>
+              <td><strong>${t.merchant_name_he}</strong></td>
+              <td>${t.channel === 'online' ? '🌐 אונליין' : '🏪 פיזי'}</td>
+              <td>${t.original_amount.toFixed(0)} ₪</td>
+              <td>${t.net_cash_paid.toFixed(2)} ₪</td>
+              <td style="color:var(--success);font-weight:700;">+${t.direct_savings.toFixed(2)} ₪</td>
+              <td style="color:var(--primary);font-weight:700;">+${t.cashback_earned.toFixed(2)} ₪</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>`
+    : `<p class="muted">עדיין אין עסקאות מתועדות.</p>`;
+}
+
+// =========================================================
+// PWA SERVICE WORKER & INSTALL PROMPT
+// =========================================================
+let deferredInstallPrompt = null;
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById("installPwaBtn");
+  if (btn) btn.style.display = "inline-flex";
+});
+
+async function promptInstallPWA() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  document.getElementById("installPwaBtn").style.display = "none";
+}
+
+// =========================================================
+// AUTH MODAL (LOGIN / REGISTER / ISOLATED GUEST / DELETE)
+// =========================================================
+function updateAuthUI() {
+  const actions = document.getElementById("loggedInActions");
+  if (actions) actions.style.display = authToken ? "flex" : "none";
+}
+
+function openAuthModal() {
+  updateAuthUI();
+  document.getElementById("authModal").classList.add("open");
+}
+function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
+
+async function onAuthSuccess(res) {
+  authToken = res.access_token;
+  localStorage.setItem("optipay_token", authToken);
+  document.getElementById("userDisplay").textContent = res.full_name;
+  updateAuthUI();
+  closeAuthModal();
+  toast(`ברוך הבא, ${res.full_name}!`);
+  await loadDashboard();
+  await loadWallet();
+  await runOptimize();
+}
+
+async function loginAsGuest() {
+  try {
+    const res = await api("/api/auth/guest", { method: "POST" });
+    await onAuthSuccess(res);
+  } catch (e) { toast("שגיאה בפתיחת חשבון אורח: " + e.message); }
+}
+
+async function doAuth(mode) {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPass").value;
+  const full_name = document.getElementById("authName").value.trim() || "משתמש OptiPay";
+  if (!email || !password) return toast("נא למלא אימייל וסיסמה");
+  try {
+    const payload = mode === "register" ? { email, password, full_name } : { email, password };
+    const res = await api(`/api/auth/${mode}`, { method: "POST", body: JSON.stringify(payload) });
+    await onAuthSuccess(res);
+  } catch (e) { toast("שגיאת התחברות: " + e.message); }
+}
+
+function logout() {
+  authToken = "";
+  localStorage.removeItem("optipay_token");
+  document.getElementById("userDisplay").textContent = "התחברות";
+  updateAuthUI();
+  toast("התנתקת בהצלחה");
+  openAuthModal();
+}
+
+async function deleteAccount() {
+  if (!confirm("למחוק לצמיתות את החשבון וכל נתוני הארנק שלך?")) return;
+  try {
+    await api("/api/auth/me", { method: "DELETE" });
+    authToken = "";
+    localStorage.removeItem("optipay_token");
+    document.getElementById("userDisplay").textContent = "התחברות";
+    updateAuthUI();
+    toast("החשבון וכל הנתונים נמחקו בהצלחה.");
+    openAuthModal();
+  } catch (e) { toast("שגיאה במחיקת חשבון: " + e.message); }
+}
+
+// =========================================================
+// BOOTSTRAP
+// =========================================================
+async function init() {
+  const [healthRes, mRes, tRes, cRes] = await Promise.all([
+    api("/api/health"),
+    api("/api/catalog/merchants?limit=120"),
+    api("/api/catalog/templates"),
+    api("/api/catalog/clubs"),
+  ]);
+  catalogMerchants = mRes.items;
+  catalogTemplates = tRes.items;
+  catalogClubs = cRes.clubs;
+
+  document.getElementById("addMerchantSelect").innerHTML = catalogMerchants
+    .map(m => `<option value="${m.id}">${m.name_he} (${m.name_en})</option>`).join("");
+  toggleAddFormFields();
+  pickMerchant("terminal_x", "טרמינל איקס");
+  setChannel("online");
+
+  if (location.hash === "#wallet") {
+    switchTab("wallet", document.querySelectorAll("nav.tabs button")[1]);
+  }
+
+  if (healthRes.auth_required && !authToken) {
+    openAuthModal();
+    return;
+  }
+
+  try {
+    await loadDashboard();
+    await runOptimize();
+  } catch (e) {
+    // 401 handler opens auth modal
+  }
+}
+
+init();
+</script>
+</body>
+</html>

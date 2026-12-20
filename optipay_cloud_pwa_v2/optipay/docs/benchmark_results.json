@@ -1,0 +1,38 @@
+{
+  "num_scenarios": 30,
+  "purchases_per_scenario": 20,
+  "results": {
+    "optipay_milp": {
+      "direct_savings": 574.54,
+      "cashback": 35.99,
+      "expired_loss": 179.5,
+      "dust_leftover": 0.5,
+      "net_economic_gain": 430.78,
+      "avg_latency_ms": 11.8
+    },
+    "greedy_discount": {
+      "direct_savings": 45.67,
+      "cashback": 62.16,
+      "expired_loss": 258.33,
+      "dust_leftover": 0,
+      "net_economic_gain": -150.5,
+      "avg_latency_ms": 0.01
+    },
+    "fifo_expiry": {
+      "direct_savings": 0.0,
+      "cashback": 41.02,
+      "expired_loss": 165.5,
+      "dust_leftover": 0.5,
+      "net_economic_gain": -124.73,
+      "avg_latency_ms": 0.01
+    },
+    "default_credit_card": {
+      "direct_savings": 0.0,
+      "cashback": 0.0,
+      "expired_loss": 744.17,
+      "dust_leftover": 0,
+      "net_economic_gain": -744.17,
+      "avg_latency_ms": 0.0
+    }
+  }
+}
